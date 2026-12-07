@@ -1,15 +1,11 @@
 /* =========================================
    1. ATE JEDI READINESS ASSESSMENT
 ========================================= */
-
 (function () {
   const root = document.getElementById("ate-jedi-assessment");
-
   if (!root || root.dataset.initialized === "true") return;
-
   root.dataset.initialized = "true";
 
-  // B Corp journey options
   const journeyOptions = [
     "Preparing for initial B Corp Certification",
     "Preparing for B Corp recertification",
@@ -18,7 +14,6 @@
     "Not currently pursuing certification, but interested in improving our JEDI practices",
   ];
 
-  // Assessment questions
   const questions = [
     {
       title: "Workforce Data & Employee Feedback",
@@ -58,7 +53,6 @@
     },
   ];
 
-  // Scoring system
   const points = {
     Yes: 2,
     Partially: 1,
@@ -66,20 +60,17 @@
     Unsure: 0,
   };
 
-  // Assessment result messages
   const messages = {
     high: {
       title: "Building on Your JEDI Foundation",
       message:
         "Your responses suggest that your organization has established several foundational JEDI practices. The next step is to confirm how these practices align with applicable B Lab requirements, identify any remaining gaps, and ensure your progress is supported by appropriate documentation. All Things Equitable can help you validate your current approach and identify opportunities for continued improvement.",
     },
-
     medium: {
       title: "Opportunities to Strengthen Your JEDI Practices",
       message:
         "Your organization appears to have some important JEDI practices underway, with opportunities to strengthen consistency, accountability and implementation. All Things Equitable can help you assess your current state, prioritize improvements and develop a practical roadmap aligned with your organizational needs and applicable B Lab requirements.",
     },
-
     low: {
       title: "Establishing Your JEDI Foundation",
       message:
@@ -87,27 +78,25 @@
     },
   };
 
-  // Assessment state
   let currentStep = -1;
   let journey = "";
   let answers = {};
+  let contactInfo = {};
 
-  // DOM elements
   const welcome = root.querySelector("#ate-welcome");
+  const contactScreen = root.querySelector("#ate-contact");
   const questionsScreen = root.querySelector("#ate-questions");
   const resultsScreen = root.querySelector("#ate-results");
   const content = root.querySelector("#ate-question-content");
 
-  // Show selected screen
   function showScreen(screen) {
     welcome.classList.add("ate-hidden");
+    contactScreen.classList.add("ate-hidden");
     questionsScreen.classList.add("ate-hidden");
     resultsScreen.classList.add("ate-hidden");
-
     screen.classList.remove("ate-hidden");
   }
 
-  // Render current assessment step
   function renderStep() {
     const totalSteps = questions.length + 1;
 
@@ -125,28 +114,21 @@
       currentStep === 0 ? "hidden" : "visible";
 
     root.querySelector('[data-action="next"]').textContent =
-      currentStep === totalSteps - 1 ? "See My Results" : "Continue";
+      currentStep === totalSteps - 1 ? "Submit My Assessment" : "Continue";
 
-    // First step: B Corp journey
     if (currentStep === 0) {
       content.innerHTML = `
         <h3>Where Are You in Your B Corp Journey?</h3>
-
         <p class="ate-muted">
           This question helps us understand your organization's
           current stage. It does not affect your readiness results.
         </p>
-
         ${journeyOptions
           .map(
             (option, index) => `
           <label class="ate-option">
-            <input
-              type="radio"
-              name="ate-journey"
-              value="${index}"
-              ${journey === option ? "checked" : ""}
-            >
+            <input type="radio" name="ate-journey"
+              value="${index}" ${journey === option ? "checked" : ""}>
             <span>${option}</span>
           </label>
         `,
@@ -154,25 +136,18 @@
           .join("")}
       `;
     } else {
-      // Remaining steps: Assessment questions
       const q = questions[currentStep - 1];
       const selected = answers[currentStep - 1] || "";
 
       content.innerHTML = `
         <h3>${q.title}</h3>
-
         <p>${q.question}</p>
-
         ${["Yes", "Partially", "No", "Unsure"]
           .map(
             (option) => `
           <label class="ate-option">
-            <input
-              type="radio"
-              name="ate-answer"
-              value="${option}"
-              ${selected === option ? "checked" : ""}
-            >
+            <input type="radio" name="ate-answer"
+              value="${option}" ${selected === option ? "checked" : ""}>
             <span>${option}</span>
           </label>
         `,
@@ -182,7 +157,6 @@
     }
   }
 
-  // Calculate and display assessment results
   function showResults() {
     const score = Object.values(answers).reduce(
       (total, answer) => total + points[answer],
@@ -190,14 +164,9 @@
     );
 
     let category;
-
-    if (score >= 10) {
-      category = messages.high;
-    } else if (score >= 6) {
-      category = messages.medium;
-    } else {
-      category = messages.low;
-    }
+    if (score >= 10) category = messages.high;
+    else if (score >= 6) category = messages.medium;
+    else category = messages.low;
 
     root.querySelector("#ate-result-title").textContent = category.title;
 
@@ -205,7 +174,6 @@
 
     root.querySelector("#ate-result-message").textContent = category.message;
 
-    // Identify areas that may need additional support
     const recommendations = questions
       .map((q, index) => ({
         question: q.title,
@@ -216,27 +184,26 @@
 
     const recommendationContainer = root.querySelector("#ate-recommendations");
 
+    let recommendationsText = "";
     if (recommendations.length === 0) {
-      recommendationContainer.innerHTML = `
-        <p>
-          Your responses did not identify any immediate areas
-          for additional support. You may still wish to validate
-          your practices and supporting documentation.
-        </p>
-      `;
+      recommendationsText =
+        "No immediate areas identified; validate current practices and supporting documentation.";
+      recommendationContainer.innerHTML =
+        "<p>Your responses did not identify any immediate areas for additional support. You may still wish to validate your practices and supporting documentation.</p>";
     } else {
+      recommendationsText = recommendations
+        .map(
+          (item) =>
+            `${item.question} — Response: ${item.answer}. Potential ATE support: ${item.service}`,
+        )
+        .join("\n");
       recommendationContainer.innerHTML = recommendations
         .map(
           (item) => `
         <div class="ate-recommendation">
           <strong>${item.question}</strong>
-
-          <p class="ate-muted">
-            Your response: ${item.answer}
-          </p>
-
+          <p class="ate-muted">Your response: ${item.answer}</p>
           <strong>Potential ATE support:</strong>
-
           <p>${item.service}</p>
         </div>
       `,
@@ -244,15 +211,167 @@
         .join("");
     }
 
-    // Store assessment data in the root element
     root.dataset.assessmentScore = score;
     root.dataset.bcorpJourney = journey;
     root.dataset.assessmentAnswers = JSON.stringify(answers);
+    root.dataset.assessmentCategory = category.title;
+    root.dataset.assessmentRecommendations = recommendationsText;
 
     showScreen(resultsScreen);
   }
 
-  // Listen for answer selections
+  // Dubsado native field mapping. Values are set through the native input setter
+  // and input/change events so the form framework can detect the updates.
+  const dubsadoSelectors = {
+    firstName: "#element__6b15ca10a48e7c011bdb89f1 > input",
+    lastName: "#element__6b15ca4fa48e7c011bdb89f2 > input",
+    organization: "#element__6b15caa9a48e7c011bdb89f3 > input",
+    email: "#element__5ccc70b7463c33357c93bd9a > input",
+    jobTitle: "#element__6b15cac2a48e7c011bdb89f4 > input",
+    website: "#element__6b15caffa48e7c011bdb89f5 > input",
+    employeeCount: "#element__6b15cb25a48e7c011bdb89f6 > input",
+    primaryInterest: "#element__6b15cb3fa48e7c011bdb89f7 > input",
+    journey: "#element__6b15cb52a48e7c011bdb89f8 > input",
+    answer1: "#element__6b15d048d68670523d1b4f4f > input",
+    answer2: "#element__6b15d066d68670523d1b4f50 > input",
+    answer3: "#element__6b15d080d68670523d1b4f51 > input",
+    answer4: "#element__6b15d097d68670523d1b4f52 > input",
+    answer5: "#element__6b15d0afd68670523d1b4f53 > input",
+    answer6: "#element__6b15d0d7d68670523d1b4f57 > input",
+    score: "#element__6b15d0e6d68670523d1b4f58 > input",
+    category: "#element__6b15d10dd68670523d1b4f59 > input",
+    recommendations: "#element__6b15d11ed68670523d1b4f5a > input",
+  };
+
+  function setNativeInput(selector, value, required = true) {
+    const input = document.querySelector(selector);
+    if (!input) {
+      if (required) console.error("ATE: Dubsado field not found:", selector);
+      return !required;
+    }
+    const prototype = Object.getPrototypeOf(input);
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, "value");
+    if (descriptor && descriptor.set)
+      descriptor.set.call(input, String(value ?? ""));
+    else input.value = String(value ?? "");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+
+  function collectContactInfo() {
+    const get = (id) => root.querySelector("#" + id).value.trim();
+    contactInfo = {
+      firstName: get("ate-first-name"),
+      lastName: get("ate-last-name"),
+      organization: get("ate-org-name"),
+      email: get("ate-email"),
+      jobTitle: get("ate-job-title"),
+      website: get("ate-website"),
+      employeeCount: get("ate-employee-count"),
+      primaryInterest: get("ate-primary-interest"),
+    };
+    return contactInfo;
+  }
+
+  // Keep Dubsado's mapped fields in the form for submission, but remove
+  // their visible duplicates from the visitor-facing page.
+  function hideNativeDubsadoFields() {
+    const styleId = "ate-hide-native-dubsado-fields";
+    let style = document.getElementById(styleId);
+    if (!style) {
+      style = document.createElement("style");
+      style.id = styleId;
+      document.head.appendChild(style);
+    }
+    const hiddenFieldRules = Object.values(dubsadoSelectors)
+      .map(
+        (selector) =>
+          `${selector.split(" > ")[0]} { display: none !important; }`,
+      )
+      .join("\n");
+    style.textContent = `${hiddenFieldRules}\n#submitButton { display: none !important; }`;
+  }
+
+  // Dubsado replaces its form with .form-viewer__completed-form after a
+  // successful submission. Keep a detached copy of the results ready, then
+  // place it inside that completion area when Dubsado swaps the DOM.
+  let pendingResultsRoot = null;
+  const completionObserver = new MutationObserver(() => {
+    const completedForm = document.querySelector(
+      ".form-viewer__completed-form",
+    );
+    if (
+      !completedForm ||
+      !pendingResultsRoot ||
+      !completedForm.querySelector("#completionMessage")
+    )
+      return;
+
+    completedForm.replaceChildren(pendingResultsRoot);
+    completionObserver.disconnect();
+    pendingResultsRoot = null;
+  });
+  completionObserver.observe(document.body, { childList: true, subtree: true });
+
+  function createResultsSnapshot() {
+    const snapshot = root.cloneNode(true);
+    const sections = snapshot.querySelectorAll(".ate-card > section");
+    sections.forEach((section) => {
+      if (section.id !== "ate-results") section.remove();
+    });
+
+    const results = snapshot.querySelector("#ate-results");
+    results.classList.remove("ate-hidden");
+    const confirmation = results.querySelector("#ate-submission-confirmation");
+    confirmation.classList.remove("ate-hidden");
+    confirmation.textContent =
+      "Thank you for completing the assessment. Your preliminary results are below.";
+
+    // The original form's delegated listener is removed with Dubsado's form.
+    // Reloading gives Retake Assessment a clean form for a new submission.
+    snapshot.addEventListener("click", (event) => {
+      const retakeButton = event.target.closest('[data-action="restart"]');
+      if (retakeButton) window.location.reload();
+    });
+
+    return snapshot;
+  }
+
+  // Hide the native fields immediately. The input elements remain in the DOM
+  // and retain their mapped values for Dubsado's submission process.
+  hideNativeDubsadoFields();
+
+  function mapAssessmentToDubsado(score, category, recommendationsText) {
+    const values = {
+      firstName: contactInfo.firstName,
+      lastName: contactInfo.lastName,
+      organization: contactInfo.organization,
+      email: contactInfo.email,
+      jobTitle: contactInfo.jobTitle,
+      website: contactInfo.website,
+      employeeCount: contactInfo.employeeCount,
+      primaryInterest: contactInfo.primaryInterest,
+      journey,
+      answer1: answers[0],
+      answer2: answers[1],
+      answer3: answers[2],
+      answer4: answers[3],
+      answer5: answers[4],
+      answer6: answers[5],
+      score: score + " / 12",
+      category: category.title,
+      recommendations: recommendationsText,
+    };
+    let allFound = true;
+    Object.entries(values).forEach(([key, value]) => {
+      const optional = key === "employeeCount" || key === "website";
+      if (!setNativeInput(dubsadoSelectors[key], value, !optional))
+        allFound = false;
+    });
+    return allFound;
+  }
+
   root.addEventListener("change", function (event) {
     if (event.target.name === "ate-journey") {
       journey = journeyOptions[Number(event.target.value)];
@@ -263,29 +382,35 @@
     }
   });
 
-  // Listen for button clicks
   root.addEventListener("click", function (event) {
     const button = event.target.closest("[data-action]");
-
     if (!button) return;
 
     const action = button.dataset.action;
 
-    // Start assessment
     if (action === "start") {
-      currentStep = 0;
+      showScreen(contactScreen);
+    }
 
+    if (action === "contact-next") {
+      const form = root.querySelector("#ate-contact");
+      const requiredFields = [...form.querySelectorAll("[required]")];
+      const invalid = requiredFields.find((field) => !field.checkValidity());
+      if (invalid) {
+        invalid.reportValidity();
+        return;
+      }
+      collectContactInfo();
+      currentStep = 0;
       showScreen(questionsScreen);
       renderStep();
     }
 
-    // Go back one step
     if (action === "back" && currentStep > 0) {
       currentStep--;
       renderStep();
     }
 
-    // Continue to next step
     if (action === "next") {
       if (currentStep === 0 && !journey) {
         alert("Please select your B Corp journey stage.");
@@ -298,7 +423,61 @@
       }
 
       if (currentStep === questions.length) {
+        const score = Object.values(answers).reduce(
+          (total, answer) => total + points[answer],
+          0,
+        );
+        const category =
+          score >= 10
+            ? messages.high
+            : score >= 6
+              ? messages.medium
+              : messages.low;
+        const recommendationsText =
+          questions
+            .map((q, index) => ({
+              question: q.title,
+              service: q.service,
+              answer: answers[index],
+            }))
+            .filter((item) => item.answer !== "Yes")
+            .map(
+              (item) =>
+                `${item.question} — Response: ${item.answer}. Potential ATE support: ${item.service}`,
+            )
+            .join("\n") ||
+          "No immediate areas identified; validate current practices and supporting documentation.";
+
+        const mapped = mapAssessmentToDubsado(
+          score,
+          category,
+          recommendationsText,
+        );
+        if (!mapped) {
+          alert(
+            "Some Dubsado fields could not be found. Please check the field selectors before submitting. Your answers are still available on this page.",
+          );
+          return;
+        }
+        const nativeSubmit = document.querySelector("#submitButton > button");
+        if (!nativeSubmit) {
+          alert(
+            "We couldn't find Dubsado's native Submit button. Your assessment has not been submitted.",
+          );
+          return;
+        }
+        // Prepare the results before submission because Dubsado replaces the
+        // form DOM after accepting the submission.
         showResults();
+        root
+          .querySelector("#ate-submission-confirmation")
+          .classList.remove("ate-hidden");
+        pendingResultsRoot = createResultsSnapshot();
+
+        // Keep the questionnaire visible until Dubsado confirms completion.
+        resultsScreen.classList.add("ate-hidden");
+        questionsScreen.classList.remove("ate-hidden");
+        nativeSubmit.click();
         return;
       }
 
@@ -306,11 +485,18 @@
       renderStep();
     }
 
-    // Restart assessment
     if (action === "restart") {
       currentStep = -1;
       journey = "";
       answers = {};
+      contactInfo = {};
+      root
+        .querySelector("#ate-contact")
+        .querySelectorAll("input, select")
+        .forEach((field) => (field.value = ""));
+      root
+        .querySelector("#ate-submission-confirmation")
+        .classList.add("ate-hidden");
 
       delete root.dataset.assessmentScore;
       delete root.dataset.bcorpJourney;
@@ -318,33 +504,5 @@
 
       showScreen(welcome);
     }
-  });
-})();
-
-/* =========================================
-   2. DUBSADO SUBMISSION INTEGRATION
-========================================= */
-
-(function () {
-  const customButton = document.getElementById("ate-submit-assessment");
-
-  if (!customButton) return;
-
-  customButton.addEventListener("click", function () {
-    // Locate Dubsado's native submission button
-    const nativeSubmit = document.querySelector(".submit-form-button");
-
-    if (!nativeSubmit) {
-      console.error("ATE: Dubsado native Submit button was not found.");
-
-      alert(
-        "We couldn't submit your assessment. Please try again or use the original Submit button.",
-      );
-
-      return;
-    }
-
-    // Trigger Dubsado's actual submission process
-    nativeSubmit.click();
   });
 })();

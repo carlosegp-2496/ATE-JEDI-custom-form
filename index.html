@@ -9,8 +9,7 @@
 </head>
 <body>
 <div id="ate-jedi-assessment">
-  
-
+ 
   <div class="ate-card">
 
     <!-- WELCOME SCREEN -->
@@ -42,6 +41,36 @@
       </button>
     </section>
 
+    <!-- CONTACT INFORMATION SCREEN -->
+    <section id="ate-contact" class="ate-hidden">
+      <div class="ate-eyebrow">JEDI Readiness Check</div>
+      <h2>Tell Us a Little About You</h2>
+      <p class="ate-muted">Please share your contact and organization details before beginning the assessment.</p>
+      <div class="ate-contact-grid">
+        <div class="ate-field"><label for="ate-first-name">First name *</label><input id="ate-first-name" name="firstName" autocomplete="given-name" required></div>
+        <div class="ate-field"><label for="ate-last-name">Last name *</label><input id="ate-last-name" name="lastName" autocomplete="family-name" required></div>
+        <div class="ate-field ate-field-full"><label for="ate-org-name">Organization name *</label><input id="ate-org-name" name="organization" autocomplete="organization" required></div>
+        <div class="ate-field"><label for="ate-email">Business email *</label><input id="ate-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="ate-field"><label for="ate-job-title">Job title *</label><input id="ate-job-title" name="jobTitle" required></div>
+        <div class="ate-field"><label for="ate-website">Organization website</label><input id="ate-website" name="website" type="url" placeholder="https://"></div>
+        <div class="ate-field"><label for="ate-employee-count">Number of employees</label><input id="ate-employee-count" name="employeeCount" type="text" inputmode="numeric"></div>
+        <div class="ate-field ate-field-full"><label for="ate-primary-interest">Primary area of interest *</label>
+          <select id="ate-primary-interest" name="primaryInterest" required>
+            <option value="">Select an area</option>
+            <option>JEDI readiness and gap analysis</option>
+            <option>Workforce equity and organizational culture</option>
+            <option>Policies and workplace practices</option>
+            <option>Leadership education and accountability</option>
+            <option>JEDI strategy and implementation</option>
+            <option>Measurement, evidence, and reporting</option>
+            <option>General B Corp JEDI guidance</option>
+            <option>Other / Not sure yet</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="ate-button" data-action="contact-next">Continue to Assessment</button>
+    </section>
+
     <!-- QUESTIONNAIRE SCREEN -->
     <section id="ate-questions" class="ate-hidden">
       <div class="ate-eyebrow">JEDI Readiness Check</div>
@@ -71,6 +100,7 @@
 
     <!-- RESULTS SCREEN -->
     <section id="ate-results" class="ate-hidden">
+      <div id="ate-submission-confirmation" class="ate-confirmation ate-hidden" role="status" aria-live="polite">Thank you for completing the assessment. Your preliminary results are shown below.</div>
       <div class="ate-eyebrow">Your Preliminary Results</div>
 
       <h2 id="ate-result-title"></h2>
@@ -133,23 +163,7 @@
       Book a JEDI Readiness Consultation
     </a>
 
-    <button type="button"
-       class="ate-button"
-       data-action="email-results">
-      Email My Results
-    </button>
 
-<!-- ATE Custom Assessment Submission Button -->
-
-<div class="ate-submit-container">
-  <button
-    type="button"
-    id="ate-submit-assessment"
-    class="ate-submit-button"
-  >
-    Submit My Assessment
-  </button>
-</div>
 
 
   </div>

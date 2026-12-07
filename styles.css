@@ -106,21 +106,6 @@
   margin-bottom: 12px;
 }
 
-/* replaced, took all the screen width and looked a bit off */
-/* #ate-jedi-assessment .ate-cta-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-#ate-jedi-assessment .ate-cta-buttons .ate-button {
-  display: block;
-  width: 100%;
-  text-align: center;
-  text-decoration: none;
-} */
-
 #ate-jedi-assessment .ate-cta-buttons {
   display: flex;
   flex-direction: column;
@@ -139,6 +124,56 @@
   padding: 14px 24px;
   text-align: center;
   text-decoration: none;
+}
+
+#ate-jedi-assessment .ate-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+#ate-jedi-assessment .ate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#ate-jedi-assessment .ate-field-full {
+  grid-column: 1 / -1;
+}
+#ate-jedi-assessment .ate-field label {
+  font-weight: 600;
+  font-size: 14px;
+}
+#ate-jedi-assessment .ate-field input,
+#ate-jedi-assessment .ate-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #292929;
+  font: inherit;
+}
+#ate-jedi-assessment .ate-field input:focus,
+#ate-jedi-assessment .ate-field select:focus {
+  outline: 2px solid #91191e;
+  outline-offset: 1px;
+}
+#ate-jedi-assessment .ate-confirmation {
+  padding: 15px 18px;
+  border-left: 4px solid #25845a;
+  background: #f0f7f2;
+  border-radius: 5px;
+  margin-bottom: 12px;
+}
+@media (max-width: 600px) {
+  #ate-jedi-assessment .ate-contact-grid {
+    grid-template-columns: 1fr;
+  }
+  #ate-jedi-assessment .ate-field-full {
+    grid-column: auto;
+  }
 }
 
 #ate-jedi-assessment .ate-option {
